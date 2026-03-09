@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7929 Raised Bed Planting Layout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1a2e1a 0%, #2d4a1e 40%, #1e3a2a 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 32px 20px; color: #f0ede6;
+  }
+  .header { text-align: center; margin-bottom: 20px; }
+  .header .location { font-size: 11px; letter-spacing: 0.3em; color: #8db87a; text-transform: uppercase; margin-bottom: 6px; }
+  .header h1 { font-size: clamp(20px, 4vw, 32px); font-weight: normal; color: #e8f5d0; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .header .subtitle { font-size: 13px; color: #a0c880; letter-spacing: 0.15em; }
+  .compass-layout { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 760px; }
+  .compass-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(141,184,122,0.5); writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; }
+  .compass-label.road { color: rgba(200,160,80,0.6); }
+  .grid-wrapper { flex: 1; }
+  .direction-bar { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 0; }
+  .dir-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 3px 12px; font-size: 11px; letter-spacing: 0.08em; }
+  .dir-north { background: rgba(100,140,180,0.15); border: 1px solid rgba(100,140,180,0.35); color: #8ab4d4; }
+  .dir-south { background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.4); color: #f5c84a; }
+  .grid-container { background: rgba(255,255,255,0.04); border: 2px solid rgba(141,184,122,0.3); border-radius: 16px; padding: 16px 16px 8px; width: 100%; }
+  .row-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .row-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; }
+  .row-label.shade { color: #8ab4d4; }
+  .row-label.mid { color: #8db87a; }
+  .row-label.sun { color: #f5c84a; }
+  .row-divider { flex: 1; height: 1px; background: rgba(141,184,122,0.15); }
+  .row-sublabel { font-size: 10px; color: rgba(200,200,200,0.4); font-style: italic; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+  .cell { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(141,184,122,0.2); border-radius: 10px; padding: 10px 6px; cursor: pointer; transition: all 0.18s ease; text-align: center; outline: none; }
+  .cell:hover { background: rgba(255,255,255,0.1); transform: scale(1.02); }
+  .cell-emoji { font-size: 22px; margin-bottom: 4px; }
+  .cell-name { font-size: 11px; font-weight: bold; color: #d4ecc0; letter-spacing: 0.03em; line-height: 1.2; }
+  .ruler { display: flex; justify-content: space-between; padding: 8px 2px 0; margin-top: 4px; }
+  .ruler span { font-size: 9px; color: rgba(141,184,122,0.4); letter-spacing: 0.1em; }
+  .detail-panel { margin-top: 14px; width: 100%; max-width: 760px; min-height: 100px; border-radius: 14px; padding: 16px 20px; transition: all 0.2s ease; background: rgba(255,255,255,0.03); border: 1px solid rgba(141,184,122,0.1); }
+  .detail-empty { display: flex; align-items: center; justify-content: center; color: rgba(141,184,122,0.4); font-size: 13px; font-style: italic; letter-spacing: 0.08em; padding: 16px 0; }
+  .detail-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .detail-emoji { font-size: 28px; }
+  .detail-crop-name { font-size: 20px; font-weight: bold; }
+  .detail-meta { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.1em; }
+  .detail-desc { font-size: 13px; color: #d0e8c0; line-height: 1.6; margin-bottom: 8px; }
+  .detail-tip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border-radius: 8px; padding: 5px 10px; font-size: 12px; color: #f5c84a; }
+  .legend { margin-top: 14px; width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+  .legend-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(141,184,122,0.15); border-radius: 8px; padding: 8px 10px; }
+  .legend-title { font-size: 11px; color: #8db87a; margin-bottom: 2px; }
+  .legend-note { font-size: 10px; color: rgba(255,255,255,0.45); line-height: 1.4; }
+  .site-note { margin-top: 14px; width: 100%; max-width: 760px; background: rgba(100,140,180,0.08); border: 1px solid rgba(100,140,180,0.25); border-radius: 10px; padding: 10px 14px; font-size: 11px; color: rgba(180,210,240,0.7); line-height: 1.6; }
+  .footer { margin-top: 18px; font-size: 10px; color: rgba(141,184,122,0.3); letter-spacing: 0.15em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="location">7929 17th Ave SW · Highland Park · Seattle</div>
+  <h1>Raised Bed Planting Layout</h1>
+  <div class="subtitle">5 ft × 3 ft · Square-foot gardening grid</div>
+</div>
+
+<div class="direction-bar">
+  <div class="dir-badge dir-north">⬆ North — cooler, shadier side</div>
+</div>
+
+<div class="compass-layout">
+  <div class="compass-label">← House / West</div>
+  <div class="grid-wrapper">
+    <div class="grid-container" id="grid"></div>
+  </div>
+  <div class="compass-label road">Road / East →</div>
+</div>
+
+<div class="direction-bar">
+  <div class="dir-badge dir-south">☀️ South — most direct sun year-round · walkway side</div>
+</div>
+
+<div class="detail-panel" id="detail">
+  <div class="detail-empty">tap any square to see planting details</div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-title">🔄 Succession sow</div><div class="legend-note">Arugula, Lettuce, Spinach, Cilantro — resow every 2–3 weeks</div></div>
+  <div class="legend-item"><div class="legend-title">♾️ Perennial</div><div class="legend-note">Chives return every spring without replanting</div></div>
+  <div class="legend-item"><div class="legend-title">🫧 Row cover</div><div class="legend-note">Use Mar–May and Oct–Nov for all crops</div></div>
+  <div class="legend-item"><div class="legend-title">⚠️ Basil last</div><div class="legend-note">Don't plant until mid-May — wait for warm nights</div></div>
+</div>
+
+<div class="site-note">
+  📐 <strong>Site orientation:</strong> Raised bed sits in the northeast corner of the front yard. The south face gets the most direct sun year-round — especially important in Seattle's low winter sun angle. Tall crops (kale, dill, parsley) are on the north edge so their shade falls away from the bed rather than onto shorter crops.
+</div>
+
+<div class="footer">ZONE 9A · LAST FROST ~MAR 24 · FIRST FROST ~NOV 17</div>
+
+<script>
+const CELLS = [
+  [
+    {id:"kale1",name:"Kale",emoji:"🥬",color:"#2d6a2d",light:"#d6edd6",desc:"Sow March. Harvest June–Feb. Extremely cold-hardy.",height:"Tall (2–3 ft)",spacing:"1 per sq ft",tip:"Seattle's #1 crop — nearly year-round, sweeter after frost."},
+    {id:"kale2",name:"Kale",emoji:"🥬",color:"#2d6a2d",light:"#d6edd6",desc:"Sow March. Harvest June–Feb. Extremely cold-hardy.",height:"Tall (2–3 ft)",spacing:"1 per sq ft",tip:"Stagger planting by 2 weeks for continuous harvest."},
+    {id:"dill",name:"Dill",emoji:"🌿",color:"#4a7c3f",light:"#dff0d5",desc:"Seed April. Harvest June–Aug. Bolts in summer heat.",height:"Tall (2–4 ft)",spacing:"1–2 per sq ft",tip:"Let one plant go to seed — it will self-sow next year."},
+    {id:"parsley1",name:"Parsley",emoji:"🌱",color:"#3a6b2a",light:"#daf0d0",desc:"Plant starts March. Harvest May onward. Biennial.",height:"Medium (1 ft)",spacing:"1 per sq ft",tip:"Slow to establish — buy starts, don't direct seed."},
+    {id:"parsley2",name:"Parsley",emoji:"🌱",color:"#3a6b2a",light:"#daf0d0",desc:"Plant starts March. Harvest May onward. Biennial.",height:"Medium (1 ft)",spacing:"1 per sq ft",tip:"Good companion for kale and basil."}
+  ],
+  [
+    {id:"basil1",name:"Basil",emoji:"🫙",color:"#5a8a1e",light:"#e8f5c8",desc:"Plant mid-May at earliest. Harvest July–frost.",height:"Medium (18\")",spacing:"1 per sq ft",tip:"Wait for warm nights (>50°F). Cold soil stunts it badly."},
+    {id:"basil2",name:"Basil",emoji:"🫙",color:"#5a8a1e",light:"#e8f5c8",desc:"Plant mid-May at earliest. Harvest July–frost.",height:"Medium (18\")",spacing:"1 per sq ft",tip:"Pinch flower buds to keep leaves producing all summer."},
+    {id:"chives",name:"Chives",emoji:"🪴",color:"#6b5e3a",light:"#f5f0e0",desc:"Plant starts March. Perennial — returns every year.",height:"Low–Med (12\")",spacing:"1 clump per sq ft",tip:"Perennial! Returns each spring without replanting."},
+    {id:"cilantro1",name:"Cilantro",emoji:"🌿",color:"#2e7d5a",light:"#d0f0e5",desc:"Seed March + Sept. Bolts quickly in summer heat.",height:"Low (18\")",spacing:"4 per sq ft",tip:"Succession sow every 3 weeks in spring."},
+    {id:"cilantro2",name:"Cilantro",emoji:"🌿",color:"#2e7d5a",light:"#d0f0e5",desc:"Seed March + Sept. Bolts quickly in summer heat.",height:"Low (18\")",spacing:"4 per sq ft",tip:"When it bolts, let it seed — self-sows freely in Seattle."}
+  ],
+  [
+    {id:"spinach1",name:"Spinach",emoji:"🥗",color:"#1a7a3a",light:"#c8f0d8",desc:"Seed March + Aug. Harvest May–June and Oct–Nov.",height:"Low (6–10\")",spacing:"9 per sq ft",tip:"Bolts in summer — focus on spring and fall crops."},
+    {id:"arugula1",name:"Arugula",emoji:"🥗",color:"#4a6e2a",light:"#ddefc8",desc:"Seed March onward. Succession every 2–3 weeks.",height:"Low (6–8\")",spacing:"4 per sq ft",tip:"Fastest crop in the bed — first harvest in just 30 days."},
+    {id:"lettuce",name:"Lettuce",emoji:"🥬",color:"#5a8a1e",light:"#e8f5c8",desc:"Seed March onward. Keep succession planting.",height:"Low (6–8\")",spacing:"4 per sq ft",tip:"Harvest outer leaves and the plant keeps producing."},
+    {id:"arugula2",name:"Arugula",emoji:"🥗",color:"#4a6e2a",light:"#ddefc8",desc:"Seed March onward. Succession every 2–3 weeks.",height:"Low (6–8\")",spacing:"4 per sq ft",tip:"Spicier in warm weather, more mellow and tender in cool."},
+    {id:"spinach2",name:"Spinach",emoji:"🥗",color:"#1a7a3a",light:"#c8f0d8",desc:"Seed March + Aug. Harvest May–June and Oct–Nov.",height:"Low (6–10\")",spacing:"9 per sq ft",tip:"Use row cover in early spring for faster germination."}
+  ]
+];
+
+const ROW_LABELS    = ["NORTH EDGE", "MIDDLE", "SOUTH EDGE"];
+const ROW_LABEL_CLS = ["shade", "mid", "sun"];
+const ROW_SUBLABELS = ["tallest crops — shade falls away from bed", "medium height", "shortest — most sun · easy reach from walkway"];
+
+let activeId = null;
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  CELLS.forEach((row, ri) => {
+    const rh = document.createElement('div'); rh.className = 'row-header';
+    rh.innerHTML = `<span class="row-label ${ROW_LABEL_CLS[ri]}">${ROW_LABELS[ri]}</span><div class="row-divider"></div><span class="row-sublabel">${ROW_SUBLABELS[ri]}</span>`;
+    grid.appendChild(rh);
+    const rowEl = document.createElement('div'); rowEl.className = 'row';
+    row.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'cell' + (activeId === c.id ? ' active' : '');
+      btn.style.background = activeId === c.id ? c.color : 'rgba(255,255,255,0.06)';
+      btn.style.border = activeId === c.id ? `2px solid ${c.light}` : '1.5px solid rgba(141,184,122,0.2)';
+      btn.style.boxShadow = activeId === c.id ? `0 4px 20px ${c.color}66` : 'none';
+      btn.innerHTML = `<div class="cell-emoji">${c.emoji}</div><div class="cell-name">${c.name}</div>`;
+      btn.onclick = () => { activeId = activeId === c.id ? null : c.id; render(); };
+      rowEl.appendChild(btn);
+    });
+    grid.appendChild(rowEl);
+  });
+  const ruler = document.createElement('div'); ruler.className = 'ruler';
+  ['1 ft','2 ft','3 ft','4 ft','5 ft'].forEach(l => { const s = document.createElement('span'); s.textContent = l; ruler.appendChild(s); });
+  grid.appendChild(ruler);
+  const panel = document.getElementById('detail');
+  const ac = activeId ? CELLS.flat().find(c => c.id === activeId) : null;
+  if (ac) {
+    panel.style.background = `linear-gradient(135deg, ${ac.color}33, rgba(0,0,0,0.3))`;
+    panel.style.border = `1px solid ${ac.light}66`;
+    panel.innerHTML = `<div class="detail-top"><span class="detail-emoji">${ac.emoji}</span><div><div class="detail-crop-name" style="color:${ac.light}">${ac.name}</div><div class="detail-meta">${ac.height} · ${ac.spacing}</div></div></div><div class="detail-desc">${ac.desc}</div><div class="detail-tip">💡 ${ac.tip}</div>`;
+  } else {
+    panel.style.background = 'rgba(255,255,255,0.03)'; panel.style.border = '1px solid rgba(141,184,122,0.1)';
+    panel.innerHTML = '<div class="detail-empty">tap any square to see planting details</div>';
+  }
+}
+render();
+</script>
+</body>
+</html>
